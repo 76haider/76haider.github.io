@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Muhammad Haider | Data Analyst</title>
-<meta name="description" content="Muhammad Haider, Data Analyst from Karachi. Python, SQL, dashboards, NLP. Final year CS at SMIU.">
+<meta name="description" content="Muhammad Haider, Data Analyst from Karachi. Python, SQL, dashboards, AI. Final year CS at SMIU.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -268,6 +268,11 @@
     color:var(--muted); background:var(--card-solid);}
   .proj-title{font-size:1.08rem; font-weight:700; color:var(--ink-strong); line-height:1.3; margin-bottom:9px;}
   .proj-desc{font-size:0.9rem; color:var(--muted); line-height:1.55; flex:1;}
+  .proj-links{display:flex; gap:8px; margin-top:14px;}
+  .proj-link{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:0.7rem;
+    color:var(--accent); padding:5px 10px; border-radius:6px; border:1px solid var(--border);
+    background:var(--card-solid); transition:border-color .2s, background .2s; position:relative; z-index:2;}
+  .proj-link:hover{border-color:var(--accent); background:var(--accent-soft);}
   .proj-foot{display:flex; justify-content:space-between; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--border-2); gap:12px;}
   .proj-tags{display:flex; gap:5px; flex-wrap:wrap;}
   .proj-tag{font-family:var(--mono); font-size:0.65rem; color:var(--muted-2); background:var(--card-solid); padding:3px 8px; border-radius:4px; border:1px solid var(--border-2);}
@@ -333,6 +338,13 @@
     background:var(--accent-soft); color:var(--accent);}
   .cert-body .cb-name{font-size:0.92rem; color:var(--ink-strong); font-weight:600; line-height:1.3;}
   .cert-body .cb-iss{font-family:var(--mono); font-size:0.66rem; color:var(--muted); margin-top:3px;}
+  .cert{flex-wrap:wrap;}
+  .cert-link{margin-left:auto; align-self:flex-end; display:inline-flex; align-items:center; gap:6px;
+    font-family:var(--mono); font-size:0.66rem; color:var(--accent); padding:5px 10px; border-radius:6px;
+    border:1px solid var(--border); background:var(--card-solid);
+    transition:border-color .2s, background .2s, transform .2s;}
+  .cert-link:hover{border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px);}
+  .cert-link i{font-size:0.62rem;}
   .act{display:flex; gap:14px; padding:13px 0; border-bottom:1px solid var(--border-2); transition:padding-left .22s;}
   .act:last-child{border-bottom:none; padding-bottom:0;}
   .act:hover{padding-left:6px;}
@@ -501,6 +513,7 @@
         <div class="profile-role">Data Analyst</div>
         <div class="profile-facts">
           <div><i class="fa-solid fa-graduation-cap"></i> SMIU Karachi (BSCS)</div>
+          <div><i class="fa-solid fa-award"></i> CGPA 3.28 / 4.00</div>
           <div><i class="fa-solid fa-briefcase"></i> FFC and PPL Intern</div>
           <div><i class="fa-solid fa-location-dot"></i> Karachi, Pakistan</div>
         </div>
@@ -573,12 +586,12 @@
     <div class="sec-head reveal">
       <div class="sec-kicker">Projects</div>
       <h2>Selected <span>work.</span></h2>
-      <div class="sec-sub">A selection of work across dashboards, databases, NLP, and computer vision.</div>
+      <div class="sec-sub">A selection of work across dashboards, data analysis, databases, AI, and hardware.</div>
     </div>
 
     <div class="proj-toolbar reveal">
       <button class="chip active" data-filter="all">All</button>
-      <button class="chip" data-filter="dashboard">Dashboards</button>
+      <button class="chip" data-filter="dashboard">Dashboards and Analysis</button>
       <button class="chip" data-filter="database">Databases</button>
       <button class="chip" data-filter="ai">AI and ML</button>
       <button class="chip" data-filter="hardware">Hardware</button>
@@ -604,19 +617,20 @@
         </div>
       </div>
 
-      <div class="proj-card reveal" data-cat="ai">
+      <div class="proj-card reveal" data-cat="dashboard">
         <div class="proj-top">
-          <div class="proj-icon"><i class="fa-solid fa-brain"></i></div>
-          <div class="proj-cat">AI and ML</div>
+          <div class="proj-icon"><i class="fa-solid fa-chart-pie"></i></div>
+          <div class="proj-cat">Analysis</div>
         </div>
-        <div class="proj-title">Semantic Ambiguity Analyzer</div>
-        <div class="proj-desc">NLP tool that scans newspaper text and flags 8 types of ambiguity with severity scoring. Accepts txt, pdf, and docx input.</div>
+        <div class="proj-title">Super Store Exploratory Data Analysis</div>
+        <div class="proj-desc">Exploratory data analysis of the Super Store retail dataset in a Jupyter Notebook. Cleaning the data, exploring patterns, and visualizing the findings.</div>
+        <div class="proj-links"><a class="proj-link" href="https://github.com/76haider/Super-Store-Exploratory-Data-Analysis" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a></div>
         <div class="proj-foot">
           <div class="proj-tags">
-            <span class="proj-tag">spaCy</span>
-            <span class="proj-tag">Streamlit</span>
+            <span class="proj-tag">Python</span>
+            <span class="proj-tag">Jupyter</span>
           </div>
-          <div class="proj-metric">8 types detected</div>
+          <div class="proj-metric">EDA notebook</div>
         </div>
       </div>
 
@@ -627,6 +641,7 @@
         </div>
         <div class="proj-title">Library Management System</div>
         <div class="proj-desc">Desktop app with full user authentication, borrowing and return tracking, and an analytics dashboard on top of a MySQL backend.</div>
+        <div class="proj-links"><a class="proj-link" href="https://github.com/76haider/Library_Management_System" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a></div>
         <div class="proj-foot">
           <div class="proj-tags">
             <span class="proj-tag">Tkinter</span>
@@ -642,13 +657,13 @@
           <div class="proj-cat">Hardware</div>
         </div>
         <div class="proj-title">RFID Access Control System</div>
-        <div class="proj-desc">Secure access system built on Arduino Uno. Reads authorized tags, grants access, and logs every authentication attempt at 95 percent reliability.</div>
+        <div class="proj-desc">Secure access system built on Arduino Uno. Reads authorized tags, grants access, and logs every authentication attempt at 88 percent reliability.</div>
         <div class="proj-foot">
           <div class="proj-tags">
             <span class="proj-tag">Arduino</span>
             <span class="proj-tag">C++</span>
           </div>
-          <div class="proj-metric">95% reliable</div>
+          <div class="proj-metric">88% reliable</div>
         </div>
       </div>
 
@@ -659,6 +674,7 @@
         </div>
         <div class="proj-title">Facial Recognition Attendance</div>
         <div class="proj-desc">Attendance system that identifies faces in real time and logs them automatically. No sign in sheet required.</div>
+        <div class="proj-links"><a class="proj-link" href="https://github.com/76haider/Facial-Recognition-Attendance-Managment-System" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> View code</a></div>
         <div class="proj-foot">
           <div class="proj-tags">
             <span class="proj-tag">OpenCV</span>
@@ -790,13 +806,15 @@
             <div class="cb-name">Google Advanced Data Analytics</div>
             <div class="cb-iss">Google, via Coursera</div>
           </div>
+          <a class="cert-link" href="https://drive.google.com/file/d/17kFdPQmPLTfaUW15CWEaohr9SUH9cjcq/view" target="_blank" rel="noopener">View certificate <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="cert">
           <div class="cert-ico"><i class="fa-brands fa-python"></i></div>
           <div class="cert-body">
-            <div class="cb-name">Google Programming in Python</div>
+            <div class="cb-name">Get Started with Python</div>
             <div class="cb-iss">Google, via Coursera</div>
           </div>
+          <a class="cert-link" href="https://drive.google.com/file/d/1KfmS4o6O-tgO_bZYzfUyoTgGL1cqC0kf/view" target="_blank" rel="noopener">View certificate <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
         <div class="cert">
           <div class="cert-ico"><i class="fa-solid fa-brain"></i></div>
@@ -804,6 +822,7 @@
             <div class="cb-name">AI and Data Science</div>
             <div class="cb-iss">SMIT, Saylani Mass IT Training</div>
           </div>
+          <a class="cert-link" href="https://drive.google.com/file/d/1BIf7vDywY_roVzIeEd7JI2dX8eQ16X-1/view" target="_blank" rel="noopener">View certificate <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
         </div>
       </div>
 
@@ -839,7 +858,7 @@
   <div class="wrap">
     <div class="contact-wrap reveal">
       <div class="contact-panel">
-        <h3>Let us talk <span>data.</span></h3>
+        <h3>Let's talk <span>data.</span></h3>
         <p class="contact-intro">Open to entry level Data Analyst, Database Administrator, SAP ERP Administrator, and Junior Data Scientist roles. If you are hiring or just want to talk about a project, reach out.</p>
         <div class="contact-links">
           <a class="c-link" href="mailto:haiderkhaan0800@gmail.com">
@@ -975,6 +994,7 @@ document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
 
 document.querySelectorAll('.count-up').forEach(el=>{
   const target = parseInt(el.dataset.target, 10);
+  const suffix = el.dataset.target.replace(/[0-9]/g, '');
   const cio = new IntersectionObserver((entries)=>{
     entries.forEach(en=>{
       if(en.isIntersecting){
@@ -982,7 +1002,7 @@ document.querySelectorAll('.count-up').forEach(el=>{
         const step = Math.max(1, Math.round(target/40));
         const tick = ()=>{
           cur = Math.min(target, cur+step);
-          el.textContent = cur;
+          el.textContent = cur + (cur === target ? suffix : '');
           if(cur < target) requestAnimationFrame(tick);
         };
         tick(); cio.unobserve(el);
