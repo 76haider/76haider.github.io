@@ -1,5 +1,6 @@
 // api/chat.js — Vercel serverless function for "Haider's AI Assistant".
-// The API key lives ONLY in Vercel's environment variables (ANTHROPIC_API_KEY).
+// Uses Google's Gemini API (free tier, no card needed).
+// The API key lives ONLY in Vercel's environment variables (GEMINI_API_KEY).
 // It is never written in the browser code.
 
 const ALLOWED_ORIGINS = [
@@ -10,7 +11,7 @@ const ALLOWED_ORIGINS = [
   'http://localhost:5500'
 ];
 
-const MODEL = process.env.CHAT_MODEL || 'claude-haiku-5-5';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const MAX_MESSAGES = 8;       // how much recent history is sent
 const MAX_CHARS = 400;        // max length of one visitor message
 const RATE_LIMIT = 20;        // requests per IP ...
@@ -109,7 +110,7 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!allowed) return res.status(403).json({ error: 'Origin not allowed' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(500).json({ error: 'Assistant is not configured' });
+  if (!process.env.GEMINI_API_KEY) return res.status(500).json({ error: 'Assistant is not configured' });
   if (rateLimited(clientIp(req))) return res.status(429).json({ error: 'Too many questions, please try again in a few minutes.' });
 
   try {
@@ -129,32 +130,36 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: 'Please ask a question.' });
     }
 
-    const apiRes = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': process.env.ANTHROPIC_API_KEY,
-        'anthropic-version': '2023-06-01'
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 400,
-        system: SYSTEM_PROMPT,
-        messages
-      })
-    });
+    // Gemini uses the role name "model" instead of "assistant"
+    const contents = messages.map(m => ({
+      role: m.role === 'assistant' ? 'model' : 'user',
+      parts: [{ text: m.content }]
+    }));
+
+    const apiRes = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': process.env.GEMINI_API_KEY
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents,
+          generationConfig: { maxOutputTokens: 500, temperature: 0.3 }
+        })
+      }
+    );
 
     if (!apiRes.ok) {
-      console.error('Anthropic API error', apiRes.status, await apiRes.text());
+      console.error('Gemini API error', apiRes.status, await apiRes.text());
       return res.status(502).json({ error: 'The assistant is unavailable right now.' });
     }
 
     const data = await apiRes.json();
-    const reply = (data.content || [])
-      .filter(b => b.type === 'text')
-      .map(b => b.text)
-      .join('\n')
-      .trim();
+    const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+    const reply = parts.map(p => p.text || '').join('\n').trim();
 
     return res.status(200).json({ reply: reply || "I couldn't find an answer to that. Please email Haider directly." });
   } catch (err) {
