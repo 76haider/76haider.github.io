@@ -1358,7 +1358,7 @@ async function ask(question){
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ messages: chatHistory.slice(-8) })
     });
-    if(!res.ok) throw new Error('bad status ' + res.status);
+    if(!res.ok) throw new Error('bad status ' + res.status + ' ' + (await res.text()).slice(0, 300));
     const data = await res.json();
     if(!data.reply) throw new Error('empty reply');
     reply = data.reply;

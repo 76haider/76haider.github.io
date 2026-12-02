@@ -11,9 +11,10 @@ const ALLOWED_ORIGINS = [
   'http://localhost:5500'
 ];
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-// If the first model is unavailable or out of quota, try the next one.
-const MODEL_CHAIN = [...new Set([MODEL, 'gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'])];
+// Gemini 2.5 models are retired/limited for new keys, so we use the current generation.
+// GEMINI_MODEL (optional env var in Vercel) is tried first if you set it.
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const MODEL_CHAIN = [...new Set([MODEL, 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'])];
 const MAX_MESSAGES = 8;       // how much recent history is sent
 const MAX_CHARS = 400;        // max length of one visitor message
 const RATE_LIMIT = 20;        // requests per IP ...
@@ -169,42 +170,54 @@ module.exports = async function handler(req, res) {
 
     let reply = '';
     let lastStatus = 0;
+    let lastDetail = '';
     for (const model of MODEL_CHAIN) {
-      const apiRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'x-goog-api-key': process.env.GEMINI_API_KEY
-          },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-            contents,
-            generationConfig: { maxOutputTokens: 1024, temperature: 0.3 }
-          })
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 7000);
+      try {
+        const apiRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          {
+            method: 'POST',
+            signal: ctrl.signal,
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': process.env.GEMINI_API_KEY
+            },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+              contents,
+              generationConfig: { maxOutputTokens: 2048 }
+            })
+          }
+        );
+        lastStatus = apiRes.status;
+
+        if (apiRes.ok) {
+          const data = await apiRes.json();
+          const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+          reply = parts.filter(p => !p.thought).map(p => p.text || '').join('\n').trim();
+          if (reply) break;
+          lastDetail = 'empty answer from ' + model;
+          continue;
         }
-      );
-      lastStatus = apiRes.status;
-
-      if (apiRes.ok) {
-        const data = await apiRes.json();
-        const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-        reply = parts.map(p => p.text || '').join('\n').trim();
-        if (reply) break;
-        continue; // empty answer, try the next model
+        const errText = await apiRes.text();
+        lastDetail = model + ': ' + errText.slice(0, 200).replace(/\s+/g, ' ');
+        console.error('Gemini error', model, apiRes.status, errText);
+      } catch (e) {
+        lastStatus = 0;
+        lastDetail = model + ': ' + (e && e.name === 'AbortError' ? 'timed out' : String(e && e.message));
+        console.error('Gemini request failed', lastDetail);
+      } finally {
+        clearTimeout(timer);
       }
-
-      console.error('Gemini error', model, apiRes.status, await apiRes.text());
-      // model missing (404) or out of quota (429): try the next model; anything else: stop
-      if (apiRes.status !== 404 && apiRes.status !== 429) break;
     }
 
-    if (!reply && lastStatus && lastStatus !== 200) {
-      return res.status(502).json({ error: 'The assistant is unavailable right now.', code: lastStatus });
+    if (!reply) {
+      return res.status(502).json({ error: 'The assistant is unavailable right now.', code: lastStatus, detail: lastDetail });
     }
 
-    return res.status(200).json({ reply: reply || "I couldn't find an answer to that. Please email Haider directly." });
+    return res.status(200).json({ reply });
   } catch (err) {
     console.error('chat handler error', err);
     return res.status(500).json({ error: 'Something went wrong.' });
