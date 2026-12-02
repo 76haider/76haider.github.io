@@ -384,6 +384,7 @@
   .contact-links{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:18px;}
   @media (max-width:640px){ .contact-links{grid-template-columns:1fr;} }
   .c-link{display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:8px; font-size:0.88rem; color:var(--text); border:1px solid var(--border-2); transition:border-color .2s, background .2s, color .2s;}
+  .contact-links .c-link:last-child:nth-child(odd){grid-column:1 / -1;}
   .c-link i:first-child{width:16px; font-size:0.82rem; color:var(--accent);}
   .c-link .c-arr{margin-left:auto; opacity:0.35; font-size:0.8rem; transition:opacity .2s, transform .2s;}
   .c-link:hover{border-color:var(--accent); background:var(--accent-soft); color:var(--accent);}
@@ -445,6 +446,12 @@
   .chat-chips{display:flex; flex-wrap:wrap; gap:6px; padding:0 16px 12px;}
   .chat-chip{font-size:0.8rem; color:var(--accent); border:1px solid var(--border); background:var(--card); padding:6px 11px; border-radius:100px; transition:border-color .2s, background .2s; text-align:left;}
   .chat-chip:hover{border-color:var(--accent); background:var(--accent-soft);}
+  .chat-contact{display:flex; gap:8px; padding:10px 12px; border-top:1px solid var(--border-2);}
+  .chat-cbtn{flex:1; min-width:0; display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    font-size:0.78rem; font-weight:600; color:var(--accent); background:var(--card); border:1px solid var(--border);
+    padding:8px 6px; border-radius:8px; transition:border-color .2s, background .2s, transform .2s;}
+  .chat-cbtn:hover{border-color:var(--accent); background:var(--accent-soft); transform:translateY(-1px);}
+  .chat-cbtn i{font-size:0.85rem;}
   .chat-form{display:flex; gap:8px; padding:12px; border-top:1px solid var(--border);}
   .chat-input{flex:1; min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px 12px; color:var(--text); font-family:inherit; font-size:0.88rem; outline:none;}
   .chat-input:focus{border-color:var(--accent);}
@@ -964,6 +971,10 @@
             <i class="fa-solid fa-phone"></i> +92 319 0142430
             <i class="fa-solid fa-arrow-right c-arr"></i>
           </a>
+          <a class="c-link" href="https://wa.me/923190142430" target="_blank" rel="noopener">
+            <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            <i class="fa-solid fa-arrow-right c-arr"></i>
+          </a>
           <a class="c-link" href="https://www.linkedin.com/in/76haiderkhan" target="_blank" rel="noopener">
             <i class="fa-brands fa-linkedin"></i> LinkedIn
             <i class="fa-solid fa-arrow-right c-arr"></i>
@@ -1016,6 +1027,11 @@
     <button class="chat-chip" data-q="Which roles is Haider looking for?">Which roles is he after?</button>
     <button class="chat-chip" data-q="Tell me about Haider’s top projects.">Top projects</button>
     <button class="chat-chip" data-q="How can I contact Haider?">How to contact him</button>
+  </div>
+  <div class="chat-contact" aria-label="Contact Haider">
+    <a class="chat-cbtn" href="mailto:haiderkhaan0800@gmail.com?subject=Opportunity%20for%20Muhammad%20Haider"><i class="fa-solid fa-envelope"></i> Email</a>
+    <a class="chat-cbtn" href="https://wa.me/923190142430?text=Hi%20Haider%2C%20I%20found%20your%20portfolio%20and%20would%20like%20to%20connect." target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+    <a class="chat-cbtn" href="https://www.linkedin.com/in/76haiderkhan" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>
   </div>
   <form class="chat-form" id="chatForm" autocomplete="off">
     <input class="chat-input" id="chatInput" type="text" maxlength="400" placeholder="Ask about experience, projects, skills..." aria-label="Your question">
@@ -1301,7 +1317,7 @@ function offlineAnswer(q){
 function addMsg(role, text){
   const div = document.createElement('div');
   div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
-  const parts = String(text).split(/(https?:\/\/[^\s]+)/g);
+  const parts = String(text).split(/(https?:\/\/[^\s]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g);
   parts.forEach(p=>{
     if(/^https?:\/\//.test(p)){
       const m = p.match(/^(.*?)([.,;:!?)]*)$/);
@@ -1309,6 +1325,11 @@ function addMsg(role, text){
       a.href = m[1]; a.textContent = m[1]; a.target = '_blank'; a.rel = 'noopener';
       div.appendChild(a);
       if(m[2]) div.appendChild(document.createTextNode(m[2]));
+    } else if(/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(p)){
+      const a = document.createElement('a');
+      a.href = 'mailto:' + p + '?subject=' + encodeURIComponent('Opportunity for Muhammad Haider');
+      a.textContent = p;
+      div.appendChild(a);
     } else {
       div.appendChild(document.createTextNode(p));
     }
