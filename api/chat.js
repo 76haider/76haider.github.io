@@ -112,7 +112,32 @@ module.exports = async function handler(req, res) {
   if (req.method === 'OPTIONS') return res.status(204).end();
   // Visiting /api/chat in a browser shows a quick health check (no secrets).
   if (req.method === 'GET') {
-    return res.status(200).json({ status: 'ok', geminiKeyConfigured: !!process.env.GEMINI_API_KEY, models: MODEL_CHAIN });
+    const info = { status: 'ok', geminiKeyConfigured: !!process.env.GEMINI_API_KEY, models: MODEL_CHAIN };
+    const wantsTest = new URL(req.url, 'http://x').searchParams.get('test');
+    if (wantsTest && info.geminiKeyConfigured && !rateLimited(clientIp(req))) {
+      // Sends one tiny question to Gemini and reports exactly what Google answered.
+      info.test = [];
+      for (const model of MODEL_CHAIN) {
+        try {
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+              body: JSON.stringify({ contents: [{ role: 'user', parts: [{ text: 'Reply with the word OK.' }] }] })
+            }
+          );
+          const body = await r.text();
+          let detail = body;
+          try { detail = (JSON.parse(body).error || {}).message || body; } catch (e) {}
+          info.test.push({ model, httpStatus: r.status, detail: r.ok ? 'works' : String(detail).slice(0, 250) });
+          if (r.ok) break;
+        } catch (e) {
+          info.test.push({ model, httpStatus: 0, detail: 'network error: ' + String(e.message).slice(0, 150) });
+        }
+      }
+    }
+    return res.status(200).json(info);
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
   if (!allowed) return res.status(403).json({ error: 'Origin not allowed' });
