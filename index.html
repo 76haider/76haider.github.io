@@ -465,6 +465,15 @@
     .to-top{left:16px; bottom:16px;}
   }
 
+  /* EMAIL CHOOSER (desktop) */
+  .mail-pop{position:fixed; z-index:300; min-width:210px; padding:6px; background:var(--card-solid);
+    border:1px solid var(--border); border-radius:12px; box-shadow:0 20px 50px -12px rgba(0,0,0,0.5);}
+  .mail-pop .mp-title{font-family:var(--mono); font-size:0.72rem; color:var(--muted); padding:8px 12px 6px;}
+  .mail-pop a, .mail-pop button{display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    padding:10px 12px; border-radius:8px; font-size:0.86rem; color:var(--text); font-weight:500;}
+  .mail-pop a:hover, .mail-pop button:hover{background:var(--accent-soft); color:var(--accent);}
+  .mail-pop i{width:16px; text-align:center; color:var(--accent); font-size:0.85rem;}
+
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto;}
     .eyebrow .dot, .term-live .d, .foot-inner .f-dot, .msg.typing span{animation:none;}
@@ -1360,7 +1369,11 @@ function closeChat(){
 }
 chatLaunch.addEventListener('click', ()=> chatPanel.classList.contains('open') ? closeChat() : openChat());
 chatClose.addEventListener('click', closeChat);
-document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && chatPanel.classList.contains('open')) closeChat(); });
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Escape') return;
+  if(document.querySelector('.mail-pop')){ closeMailPop(); return; }
+  if(chatPanel.classList.contains('open')) closeChat();
+});
 
 async function ask(question){
   const q = question.trim().slice(0, 400);
@@ -1395,6 +1408,91 @@ async function ask(question){
 chatForm.addEventListener('submit', e=>{ e.preventDefault(); ask(chatInput.value); });
 chatChips.querySelectorAll('.chat-chip').forEach(btn=>{
   btn.addEventListener('click', ()=> ask(btn.dataset.q));
+});
+
+/* ---------- EMAIL CHOOSER ----------
+   Many desktops have no default mail app, so a plain mailto: link does nothing.
+   On desktop, any email link opens a small menu (Gmail, Outlook, mail app, copy).
+   On phones, the normal mailto: link is used because mail apps are built in. */
+const MAIL_SUBJECT = 'Opportunity for Muhammad Haider';
+const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+function closeMailPop(){
+  const old = document.querySelector('.mail-pop');
+  if(old) old.remove();
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text);
+  }
+  return new Promise((resolve, reject)=>{
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove(); resolve();
+    }catch(err){ reject(err); }
+  });
+}
+function showMailMenu(anchor, email){
+  closeMailPop();
+  const subj = encodeURIComponent(MAIL_SUBJECT);
+  const pop = document.createElement('div');
+  pop.className = 'mail-pop';
+  pop.setAttribute('role', 'menu');
+
+  const title = document.createElement('div');
+  title.className = 'mp-title';
+  title.textContent = email;
+  pop.appendChild(title);
+
+  const items = [
+    { icon: 'fa-brands fa-google',   label: 'Open in Gmail',   href: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(email) + '&su=' + subj },
+    { icon: 'fa-solid fa-envelope-open-text', label: 'Open in Outlook', href: 'https://outlook.office.com/mail/deeplink/compose?to=' + encodeURIComponent(email) + '&subject=' + subj },
+    { icon: 'fa-solid fa-envelope',  label: 'Default mail app', href: 'mailto:' + email + '?subject=' + subj }
+  ];
+  items.forEach(it=>{
+    const a = document.createElement('a');
+    a.href = it.href; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('role', 'menuitem');
+    const i = document.createElement('i'); i.className = it.icon;
+    a.appendChild(i); a.appendChild(document.createTextNode(it.label));
+    a.addEventListener('click', ()=> setTimeout(closeMailPop, 50));
+    pop.appendChild(a);
+  });
+
+  const copy = document.createElement('button');
+  copy.type = 'button'; copy.setAttribute('role', 'menuitem');
+  const ci = document.createElement('i'); ci.className = 'fa-regular fa-copy';
+  const cl = document.createElement('span'); cl.textContent = 'Copy email address';
+  copy.appendChild(ci); copy.appendChild(cl);
+  copy.addEventListener('click', ()=>{
+    copyText(email).then(()=>{
+      cl.textContent = 'Copied. Paste it in your mail app';
+      ci.className = 'fa-solid fa-check';
+      setTimeout(closeMailPop, 1400);
+    }).catch(()=>{ cl.textContent = email; });
+  });
+  pop.appendChild(copy);
+
+  document.body.appendChild(pop);
+
+  // position next to the clicked element, kept inside the screen
+  const r = anchor.getBoundingClientRect();
+  const w = pop.offsetWidth, hgt = pop.offsetHeight;
+  let left = Math.min(Math.max(8, r.left), window.innerWidth - w - 8);
+  let top = r.top - hgt - 8;
+  if(top < 8) top = Math.min(r.bottom + 8, window.innerHeight - hgt - 8);
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+}
+document.addEventListener('click', e=>{
+  const inPop = e.target.closest('.mail-pop');
+  const a = e.target.closest('a[href^="mailto:"]');
+  if(!inPop) closeMailPop();
+  if(!a || inPop || IS_MOBILE) return;
+  e.preventDefault();
+  const email = a.getAttribute('href').replace(/^mailto:/i, '').split('?')[0];
+  showMailMenu(a, email);
 });
 </script>
 
